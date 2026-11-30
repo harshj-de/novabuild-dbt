@@ -4,6 +4,7 @@ sources:
   - name: novabuild
     schema: raw
     tables:
+      - name: claims_archive
       - name: brokers
       - name: carriers
       - name: certificates

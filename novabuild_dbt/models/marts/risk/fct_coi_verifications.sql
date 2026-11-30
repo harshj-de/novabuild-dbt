@@ -28,6 +28,7 @@ SELECT
     DATEDIFF(day, verification_date, resolved_date) AS days_to_resolve,
     created_at
 FROM verifications
+WHERE created_at >= '{{ var("start_date") }}'
 {% if is_incremental() %}
-WHERE created_at >= (SELECT DATEADD(day, -7, MAX(created_at)) FROM {{ this }})
+AND created_at >= (SELECT DATEADD(day, -7, MAX(created_at)) FROM {{ this }})
 {% endif %}
