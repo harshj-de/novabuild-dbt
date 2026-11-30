@@ -2,11 +2,57 @@ version: 2
 
 models:
   - name: dim_contractors
+    latest_version: 1
+    config:
+      contract:
+        enforced: true
     columns:
       - name: contractor_id
+        data_type: varchar
+        constraints:
+          - type: not_null
         data_tests:
           - not_null
           - unique
+      - name: company_name
+        data_type: varchar
+      - name: trade
+        data_type: varchar
+      - name: state
+        data_type: varchar
+      - name: license_number
+        data_type: varchar
+      - name: contact_name
+        data_type: varchar
+      - name: employees_count
+        data_type: number(38,0)
+      - name: years_in_business
+        data_type: number(38,0)
+      - name: annual_revenue
+        data_type: number(15,2)
+      - name: emr
+        data_type: number(4,2)
+      - name: tier
+        data_type: varchar
+      - name: created_at
+        data_type: date
+      - name: trade_code
+        data_type: varchar
+      - name: trade_category
+        data_type: varchar
+      - name: risk_class
+        data_type: varchar
+    versions:
+      - v: 1
+        defined_in: dim_contractors
+        config:
+          alias: dim_contractors
+      - v: 2
+        columns:
+          - include: all
+            exclude: [emr]
+          - name: emr
+            data_type: varchar
 
   - name: fct_coi_verifications
     columns:
