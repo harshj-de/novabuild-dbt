@@ -1,6 +1,12 @@
 version: 2
 
 models:
+  - name: fct_claims_all
+    columns:
+      - name: claim_sk
+        data_tests:
+          - not_null
+          - unique
   - name: fct_claims
     columns:
       - name: claim_id
