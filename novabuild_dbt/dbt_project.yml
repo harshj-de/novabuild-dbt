@@ -37,7 +37,10 @@ models:
     +materialized: view
     staging:
       +materialized: ephemeral
+      +tags: ['staging']
     intermediate:
       +materialized: view
+      +tags: ['intermediate']
     marts:
       +materialized: table
+      +tags: ['mart']
