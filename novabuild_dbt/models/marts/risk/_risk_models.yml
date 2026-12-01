@@ -2,12 +2,14 @@ version: 2
 
 models:
   - name: dim_contractors
+    description: "Contractor register for the wrap program: one row per contractor, enriched with trade reference data. Consumed by risk features, dashboards and the FastAPI risk endpoint."
     latest_version: 1
     config:
       contract:
         enforced: true
     columns:
       - name: contractor_id
+        description: "Unique contractor identifier (e.g. CON-00001). Primary key."
         data_type: varchar
         constraints:
           - type: not_null
@@ -15,32 +17,46 @@ models:
           - not_null
           - unique
       - name: company_name
+        description: "Legal company name, lowercased in staging for consistent matching."
         data_type: varchar
       - name: trade
+        description: "Contractor's trade as recorded in the source (e.g. Electrical, Roofing)."
         data_type: varchar
       - name: state
+        description: "US state where the contractor is based."
         data_type: varchar
       - name: license_number
+        description: "State contractor licence number."
         data_type: varchar
       - name: contact_name
+        description: "Primary contact person at the contractor."
         data_type: varchar
       - name: employees_count
+        description: "Number of employees reported by the contractor."
         data_type: number(38,0)
       - name: years_in_business
+        description: "Years the contractor has been operating."
         data_type: number(38,0)
       - name: annual_revenue
+        description: "Reported annual revenue in USD. Never negative (singular test)."
         data_type: number(15,2)
       - name: emr
+        description: "Experience Modification Rate. 1.0 = industry-average injury record; below 1.0 is safer, above 1.0 is worse."
         data_type: number(4,2)
       - name: tier
+        description: "Program tier: Preferred, Standard, Conditional or Probationary. Preferred and Standard count as active (get_active_contractors macro)."
         data_type: varchar
       - name: created_at
+        description: "Date the contractor record was created in the source."
         data_type: date
       - name: trade_code
+        description: "Standard trade code from the contractor_trade_reference seed."
         data_type: varchar
       - name: trade_category
+        description: "Trade grouping from the seed (e.g. Mechanical, Structural)."
         data_type: varchar
       - name: risk_class
+        description: "Trade risk class from the seed, used for pricing."
         data_type: varchar
     versions:
       - v: 1
@@ -55,12 +71,15 @@ models:
             data_type: varchar
 
   - name: fct_coi_verifications
+    description: "One row per certificate-of-insurance check. Incremental with merge on verification_id and a 7-day lookback."
     columns:
       - name: verification_id
+        description: "Unique COI verification identifier. Merge key."
         data_tests:
           - not_null
           - unique
       - name: contractor_id
+        description: "Contractor whose certificate was checked. Must exist in dim_contractors."
         data_tests:
           - not_null
           - relationships:

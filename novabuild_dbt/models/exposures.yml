@@ -1,0 +1,31 @@
+version: 2
+
+exposures:
+  - name: coi_compliance_dashboard
+    label: COI Compliance Dashboard
+    type: dashboard
+    maturity: medium
+    url: https://app.powerbi.com/groups/me/reports/novabuild-coi-compliance
+    description: Power BI report tracking COI verification outcomes and failure rates by contractor.
+    depends_on:
+      - ref('fct_coi_verifications')
+      - ref('dim_contractors')
+    owner:
+      name: Harsh Jariwala
+    meta:
+      team: compliance
+      refresh: daily
+
+  - name: risk_scoring_api
+    label: NovaBuild Risk Scoring API
+    type: application
+    maturity: high
+    description: FastAPI endpoint that returns a contractor's risk profile (EMR, recent incidents, COI failure rate).
+    depends_on:
+      - ref('dim_contractors')
+      - ref('int_contractor_risk_features')
+    owner:
+      name: Harsh Jariwala
+    meta:
+      team: underwriting
+      sla: real-time
