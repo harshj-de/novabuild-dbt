@@ -30,6 +30,8 @@ clean-targets:         # directories to be removed by `dbt clean`
 # directory as views. These settings can be overridden in the individual model
 # files using the `{{ config(...) }}` macro.
 
+on-run-start:
+  - "ALTER SESSION SET TIMEZONE = 'America/Chicago'"
 vars:
   start_date: '2020-01-01'
 models:
@@ -44,3 +46,4 @@ models:
     marts:
       +materialized: table
       +tags: ['mart']
+      +post-hook: "GRANT SELECT ON {{ this }} TO ROLE REPORTER"
