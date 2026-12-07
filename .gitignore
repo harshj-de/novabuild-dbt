@@ -220,3 +220,4 @@ __marimo__/
 .streamlit/secrets.toml
 data/
 novabuild_dbt/_prod_profiles/.user.yml
+novabuild_dbt/target-prod/
