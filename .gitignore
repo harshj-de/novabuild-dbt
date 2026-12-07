@@ -219,3 +219,4 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 data/
+novabuild_dbt/_prod_profiles/.user.yml
