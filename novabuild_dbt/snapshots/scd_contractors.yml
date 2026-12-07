@@ -1,0 +1,8 @@
+snapshots:
+  - name: scd_contractors
+    relation: source('novabuild', 'contractors')
+    config:
+      unique_key: contractor_id
+      strategy: check
+      check_cols: ['tier', 'emr']
+      hard_deletes: invalidate
