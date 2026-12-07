@@ -43,6 +43,17 @@ models:
       - name: emr
         description: "Experience Modification Rate. 1.0 = industry-average injury record; below 1.0 is safer, above 1.0 is worse."
         data_type: number(4,2)
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 10
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0.5
+                max_value: 3.0
+              config:
+                severity: warn
       - name: tier
         description: "Program tier: Preferred, Standard, Conditional or Probationary. Preferred and Standard count as active (get_active_contractors macro)."
         data_type: varchar
