@@ -1,0 +1,48 @@
+name: pr-slimci
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  slim-ci:
+    runs-on: ubuntu-latest
+    env:
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+      DBT_ENV_SECRET_SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
+      DBT_ENV_NAME: PR_${{ github.event.pull_request.number }}
+      DBT_PROFILES_DIR: ${{ github.workspace }}/novabuild_dbt/_prod_profiles
+    defaults:
+      run:
+        working-directory: novabuild_dbt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install dbt
+        run: uv sync
+        working-directory: .
+      - name: Install dbt packages
+        run: uv run dbt deps
+      - name: Download production manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_ID=$(gh run list --repo ${{ github.repository }} --workflow prod-build.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId' || true)
+          if [ -n "$RUN_ID" ] && [ "$RUN_ID" != "null" ] && gh run download "$RUN_ID" --repo ${{ github.repository }} --name prod-manifest --dir target-prod; then
+            echo "HAS_STATE=yes" >> "$GITHUB_ENV"
+          else
+            echo "No production manifest yet - falling back to a full build"
+            echo "HAS_STATE=no" >> "$GITHUB_ENV"
+          fi
+      - name: Build
+        run: |
+          if [ "$HAS_STATE" = "yes" ]; then
+            uv run dbt build --select state:modified+ --state target-prod --defer
+          else
+            uv run dbt build
+          f
