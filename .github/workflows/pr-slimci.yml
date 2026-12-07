@@ -45,4 +45,4 @@ jobs:
             uv run dbt build --select state:modified+ --state target-prod --defer
           else
             uv run dbt build
-          f
+          fi
