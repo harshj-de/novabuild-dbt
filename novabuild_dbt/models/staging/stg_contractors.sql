@@ -15,6 +15,7 @@ SELECT
     annual_revenue :: NUMBER(15,2) AS annual_revenue,
     emr :: NUMBER(4,2) AS emr,
     tier,
+    CURRENT_TIMESTAMP() AS loaded_at,
     TRY_TO_DATE(created_at) AS created_at
 
 FROM source
