@@ -1,0 +1,56 @@
+name: prod-build
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 12 * * *"   # 12:00 UTC = 6:00 AM US Central (Chicago)
+  workflow_dispatch:
+
+concurrency: prod-build
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+      DBT_ENV_SECRET_SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
+      DBT_ENV_NAME: prod
+      DBT_PROFILES_DIR: ${{ github.workspace }}/novabuild_dbt/_prod_profiles
+    defaults:
+      run:
+        working-directory: novabuild_dbt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install dbt
+        run: uv sync
+        working-directory: .
+      - name: Install dbt packages
+        run: uv run dbt deps
+      - name: Build production
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "Scheduled 6 AM run: full refresh"
+            uv run dbt build --target prod --full-refresh
+          else
+            uv run dbt build --target prod
+          fi
+      - name: Save production manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-manifest
+          path: novabuild_dbt/target/manifest.json
+      - name: Escalate failure as a GitHub issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo ${{ github.repository }} \
+            --title "prod-build failed (${{ github.event_name }}) - run #${{ github.run_number }}" \
+            --body "Production build failed. Logs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

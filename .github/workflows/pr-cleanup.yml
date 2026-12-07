@@ -1,0 +1,31 @@
+name: pr-cleanup
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    env:
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+      DBT_ENV_SECRET_SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
+      DBT_ENV_NAME: PR_${{ github.event.pull_request.number }}
+      DBT_PROFILES_DIR: ${{ github.workspace }}/novabuild_dbt/_prod_profiles
+    defaults:
+      run:
+        working-directory: novabuild_dbt
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: astral-sh/setup-uv@v6
+      - name: Install dbt
+        run: uv sync
+        working-directory: .
+      - name: Install dbt packages
+        run: uv run dbt deps
+      - name: Drop PR schemas
+        run: uv run dbt run-operation drop_dev_schemas
