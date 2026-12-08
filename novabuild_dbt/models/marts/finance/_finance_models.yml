@@ -8,6 +8,8 @@ models:
           - not_null
           - unique
   - name: fct_claims
+    config:
+      tags: ['business_critical']
     columns:
       - name: claim_id
         data_tests:

@@ -28,6 +28,8 @@ jobs:
         working-directory: .
       - name: Install dbt packages
         run: uv run dbt deps
+      - name: Governance check
+        run: uv run dbt run-operation check_business_critical_tests
       - name: Download production manifest
         env:
           GH_TOKEN: ${{ github.token }}

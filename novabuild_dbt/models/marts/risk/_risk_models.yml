@@ -4,6 +4,7 @@ models:
   - name: dim_contractors
     description: "Contractor register for the wrap program: one row per contractor, enriched with trade reference data. Consumed by risk features, dashboards and the FastAPI risk endpoint."
     config:
+      tags: ['business_critical']
       contract:
         enforced: true
     columns:
@@ -77,6 +78,8 @@ models:
           - unique
 
   - name: fct_coi_verifications
+    config:
+      tags: ['business_critical']
     description: "One row per certificate-of-insurance check. Incremental with merge on verification_id and a 7-day lookback."
     columns:
       - name: verification_id
@@ -92,3 +95,12 @@ models:
               arguments:
                 to: ref('dim_contractors')
                 field: contractor_id
+
+  - name: fct_coi_verifications_monthly
+    config:
+      tags: ['business_critical']
+    columns:
+      - name: verification_id
+        data_tests:
+          - not_null
+          - unique
