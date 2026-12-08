@@ -2,6 +2,7 @@ version: 2
 
 models:
   - name: dim_contractors
+    latest_version: 1
     description: "Contractor register for the wrap program: one row per contractor, enriched with trade reference data. Consumed by risk features, dashboards and the FastAPI risk endpoint."
     config:
       tags: ['business_critical']
@@ -69,6 +70,11 @@ models:
       - name: risk_class
         description: "Trade risk class from the seed, used for pricing."
         data_type: varchar
+    versions:
+      - v: 1
+        defined_in: dim_contractors
+        config:
+          alias: dim_contractors
 
   - name: fct_safety_incidents
     columns:
