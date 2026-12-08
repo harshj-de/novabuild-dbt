@@ -23,6 +23,8 @@ models:
         data_tests:
           - not_null 
   - name: stg_coi_verifications
+    config:
+      event_time: created_at
     columns: 
       - name: verification_id
         data_tests:
