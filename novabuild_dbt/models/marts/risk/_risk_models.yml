@@ -81,6 +81,13 @@ models:
           - name: emr
             data_type: varchar
 
+  - name: fct_safety_incidents
+    columns:
+      - name: incident_id
+        data_tests:
+          - not_null
+          - unique
+
   - name: fct_coi_verifications
     description: "One row per certificate-of-insurance check. Incremental with merge on verification_id and a 7-day lookback."
     columns:
