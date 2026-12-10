@@ -1,0 +1,8 @@
+snapshots:
+  - name: scd_projects
+    relation: source('novabuild', 'projects')
+    config:
+      unique_key: project_id
+      strategy: check
+      check_cols: ['status']
+      hard_deletes: invalidate
